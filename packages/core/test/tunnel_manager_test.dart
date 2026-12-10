@@ -109,8 +109,16 @@ void main() {
     when(openAnySocksProxy).thenAnswer((_) async => FakeTunnel(1080));
   });
 
-  Future<TunnelManager> loaded() async {
-    final manager = TunnelManager(store: store, client: client);
+  Future<TunnelManager> loaded({
+    int activityKept = 30,
+    DateTime Function() clock = DateTime.now,
+  }) async {
+    final manager = TunnelManager(
+      store: store,
+      client: client,
+      activityKept: activityKept,
+      clock: clock,
+    );
     addTearDown(manager.close);
     await manager.load();
     return manager;
@@ -1415,6 +1423,20 @@ void main() {
       });
     });
 
+    test('adds the drop and the reconnect to the activity', () {
+      dropped((manager, time) {
+        drop(time, closed);
+        time.elapse(const Duration(seconds: 1));
+
+        expect(manager.state.activityOf('a1').map((entry) => entry.status), [
+          const Connecting(),
+          const Connected(),
+          Reconnecting(closed.message, failure: TunnelFailure.dropped),
+          const Connected(),
+        ]);
+      });
+    });
+
     test('waits for the user when the server has a new key by then', () {
       dropped((manager, time) {
         failures.add(
@@ -2177,6 +2199,19 @@ void main() {
       });
     });
 
+    test('leaves the activity as it was', () {
+      warned(database, (manager, time) {
+        final before = manager.state.activityOf('a1');
+        sshSays(refused);
+        time
+          ..flushMicrotasks()
+          ..elapse(lifetime);
+
+        expect(before, hasLength(2));
+        expect(manager.state.activityOf('a1'), before);
+      });
+    });
+
     test("keeps a SOCKS proxy connected with ssh's reason", () {
       warned(proxy, (manager, time) {
         sshSays(refused);
@@ -2923,6 +2958,80 @@ void main() {
     await manager.toggle('a1');
 
     verifyNever(openAnyTunnel);
+  });
+
+  group('activity', () {
+    final start = DateTime(2026, 12, 10, 9, 30);
+    DateTime at(int seconds) => start.add(Duration(seconds: seconds));
+
+    Future<TunnelManager> recording({int activityKept = 30}) {
+      var seconds = 0;
+      return loaded(activityKept: activityKept, clock: () => at(seconds++));
+    }
+
+    test('records connecting, connected and stopped, with the time', () async {
+      final manager = await recording();
+
+      await manager.toggle('a1');
+      await pumpEventQueue();
+      await manager.toggle('a1');
+
+      final [connecting, connected, stopped] = manager.state.activityOf('a1');
+      expect(
+        [connecting.status, connected.status, stopped.status],
+        const [Connecting(), Connected(), Stopped()],
+      );
+      expect(connecting.at.isBefore(connected.at), isTrue);
+      expect(connected.at.isBefore(stopped.at), isTrue);
+      expect(manager.state.activityOf('b2'), isEmpty);
+    });
+
+    test('records why a tunnel failed', () async {
+      const denied = SshLoginRefusedException(
+        'deploy@bastion: Permission denied (publickey).',
+      );
+      when(openAnyTunnel).thenAnswer((_) async => throw denied);
+      final manager = await recording();
+
+      await manager.toggle('a1');
+      await pumpEventQueue();
+
+      expect(manager.state.activityOf('a1').map((entry) => entry.status), [
+        const Connecting(),
+        Failed(denied.message, failure: TunnelFailure.loginRefused),
+      ]);
+    });
+
+    test('keeps only the latest changes', () async {
+      // A fresh tunnel each time: the shared one stays closed after a stop.
+      when(openAnyTunnel).thenAnswer((_) async => FakeTunnel(15432));
+      final manager = await recording(activityKept: 4);
+
+      for (var turn = 0; turn < 2; turn++) {
+        await manager.toggle('a1');
+        await pumpEventQueue();
+        await manager.toggle('a1');
+      }
+
+      expect(manager.state.activityOf('a1').map((entry) => entry.status), [
+        const Stopped(),
+        const Connecting(),
+        const Connected(),
+        const Stopped(),
+      ]);
+    });
+
+    test('goes with its tunnel', () async {
+      final manager = await recording();
+      await manager.toggle('a1');
+      await manager.toggle('b2');
+      await pumpEventQueue();
+      expect(manager.state.activity.keys, unorderedEquals(['a1', 'b2']));
+
+      await manager.remove('a1');
+
+      expect(manager.state.activity.keys, ['b2']);
+    });
   });
 }
 

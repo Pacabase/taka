@@ -16,6 +16,8 @@ sealed class TunnelsScreen with _$TunnelsScreen {
   const factory editTunnel(Tunnel tunnel) = EditTunnelScreen;
 
   const factory editGroup(String group, TunnelColour? colour) = EditGroupScreen;
+
+  const factory activity(Tunnel tunnel) = ActivityScreen;
 }
 
 /// [requests] counts tray requests; each one pops the window's dialogs.
@@ -66,6 +68,9 @@ class TunnelsScreenCubit({
   void editGroup(String group, TunnelColour? colour) =>
       emit(state.copyWith(screen: EditGroupScreen(group, colour)));
 
+  void showActivity(Tunnel tunnel) =>
+      emit(state.copyWith(screen: ActivityScreen(tunnel)));
+
   void closeForm() => emit(state.copyWith(screen: const ListScreen()));
 
   void _requested(OpenTunnel request) => switch (tunnels.state) {
@@ -84,6 +89,16 @@ class TunnelsScreenCubit({
       if (state.screen case EditGroupScreen(:final group)
           when !snapshot.tunnels.groups.contains(group)) {
         closeForm();
+      }
+      if (state.screen case ActivityScreen(:final tunnel)) {
+        final saved = snapshot.tunnels
+            .where((listed) => listed.id == tunnel.id)
+            .firstOrNull;
+        if (saved == null) {
+          closeForm();
+        } else if (saved != tunnel) {
+          showActivity(saved);
+        }
       }
     }
   }

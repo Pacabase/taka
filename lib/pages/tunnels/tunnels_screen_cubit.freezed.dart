@@ -56,14 +56,15 @@ extension TunnelsScreenPatterns on TunnelsScreen {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ListScreen value)?  list,TResult Function( NewTunnelScreen value)?  newTunnel,TResult Function( EditTunnelScreen value)?  editTunnel,TResult Function( EditGroupScreen value)?  editGroup,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ListScreen value)?  list,TResult Function( NewTunnelScreen value)?  newTunnel,TResult Function( EditTunnelScreen value)?  editTunnel,TResult Function( EditGroupScreen value)?  editGroup,TResult Function( ActivityScreen value)?  activity,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ListScreen() when list != null:
 return list(_that);case NewTunnelScreen() when newTunnel != null:
 return newTunnel(_that);case EditTunnelScreen() when editTunnel != null:
 return editTunnel(_that);case EditGroupScreen() when editGroup != null:
-return editGroup(_that);case _:
+return editGroup(_that);case ActivityScreen() when activity != null:
+return activity(_that);case _:
   return orElse();
 
 }
@@ -81,14 +82,15 @@ return editGroup(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ListScreen value)  list,required TResult Function( NewTunnelScreen value)  newTunnel,required TResult Function( EditTunnelScreen value)  editTunnel,required TResult Function( EditGroupScreen value)  editGroup,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ListScreen value)  list,required TResult Function( NewTunnelScreen value)  newTunnel,required TResult Function( EditTunnelScreen value)  editTunnel,required TResult Function( EditGroupScreen value)  editGroup,required TResult Function( ActivityScreen value)  activity,}){
 final _that = this;
 switch (_that) {
 case ListScreen():
 return list(_that);case NewTunnelScreen():
 return newTunnel(_that);case EditTunnelScreen():
 return editTunnel(_that);case EditGroupScreen():
-return editGroup(_that);}
+return editGroup(_that);case ActivityScreen():
+return activity(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -102,14 +104,15 @@ return editGroup(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ListScreen value)?  list,TResult? Function( NewTunnelScreen value)?  newTunnel,TResult? Function( EditTunnelScreen value)?  editTunnel,TResult? Function( EditGroupScreen value)?  editGroup,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ListScreen value)?  list,TResult? Function( NewTunnelScreen value)?  newTunnel,TResult? Function( EditTunnelScreen value)?  editTunnel,TResult? Function( EditGroupScreen value)?  editGroup,TResult? Function( ActivityScreen value)?  activity,}){
 final _that = this;
 switch (_that) {
 case ListScreen() when list != null:
 return list(_that);case NewTunnelScreen() when newTunnel != null:
 return newTunnel(_that);case EditTunnelScreen() when editTunnel != null:
 return editTunnel(_that);case EditGroupScreen() when editGroup != null:
-return editGroup(_that);case _:
+return editGroup(_that);case ActivityScreen() when activity != null:
+return activity(_that);case _:
   return null;
 
 }
@@ -126,13 +129,14 @@ return editGroup(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  list,TResult Function( TunnelKind kind)?  newTunnel,TResult Function( Tunnel tunnel)?  editTunnel,TResult Function( String group,  TunnelColour? colour)?  editGroup,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  list,TResult Function( TunnelKind kind)?  newTunnel,TResult Function( Tunnel tunnel)?  editTunnel,TResult Function( String group,  TunnelColour? colour)?  editGroup,TResult Function( Tunnel tunnel)?  activity,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ListScreen() when list != null:
 return list();case NewTunnelScreen() when newTunnel != null:
 return newTunnel(_that.kind);case EditTunnelScreen() when editTunnel != null:
 return editTunnel(_that.tunnel);case EditGroupScreen() when editGroup != null:
-return editGroup(_that.group,_that.colour);case _:
+return editGroup(_that.group,_that.colour);case ActivityScreen() when activity != null:
+return activity(_that.tunnel);case _:
   return orElse();
 
 }
@@ -150,13 +154,14 @@ return editGroup(_that.group,_that.colour);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  list,required TResult Function( TunnelKind kind)  newTunnel,required TResult Function( Tunnel tunnel)  editTunnel,required TResult Function( String group,  TunnelColour? colour)  editGroup,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  list,required TResult Function( TunnelKind kind)  newTunnel,required TResult Function( Tunnel tunnel)  editTunnel,required TResult Function( String group,  TunnelColour? colour)  editGroup,required TResult Function( Tunnel tunnel)  activity,}) {final _that = this;
 switch (_that) {
 case ListScreen():
 return list();case NewTunnelScreen():
 return newTunnel(_that.kind);case EditTunnelScreen():
 return editTunnel(_that.tunnel);case EditGroupScreen():
-return editGroup(_that.group,_that.colour);}
+return editGroup(_that.group,_that.colour);case ActivityScreen():
+return activity(_that.tunnel);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -170,13 +175,14 @@ return editGroup(_that.group,_that.colour);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  list,TResult? Function( TunnelKind kind)?  newTunnel,TResult? Function( Tunnel tunnel)?  editTunnel,TResult? Function( String group,  TunnelColour? colour)?  editGroup,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  list,TResult? Function( TunnelKind kind)?  newTunnel,TResult? Function( Tunnel tunnel)?  editTunnel,TResult? Function( String group,  TunnelColour? colour)?  editGroup,TResult? Function( Tunnel tunnel)?  activity,}) {final _that = this;
 switch (_that) {
 case ListScreen() when list != null:
 return list();case NewTunnelScreen() when newTunnel != null:
 return newTunnel(_that.kind);case EditTunnelScreen() when editTunnel != null:
 return editTunnel(_that.tunnel);case EditGroupScreen() when editGroup != null:
-return editGroup(_that.group,_that.colour);case _:
+return editGroup(_that.group,_that.colour);case ActivityScreen() when activity != null:
+return activity(_that.tunnel);case _:
   return null;
 
 }
@@ -429,6 +435,83 @@ as TunnelColour?,
 }
 
 
+}
+
+/// @nodoc
+
+
+class ActivityScreen implements TunnelsScreen {
+  const ActivityScreen(this.tunnel);
+  
+
+ final  Tunnel tunnel;
+
+/// Create a copy of TunnelsScreen
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ActivityScreenCopyWith<ActivityScreen> get copyWith => _$ActivityScreenCopyWithImpl<ActivityScreen>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ActivityScreen&&(identical(other.tunnel, tunnel) || other.tunnel == tunnel));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,tunnel);
+}
+
+@override
+String toString() {
+    return 'TunnelsScreen.activity(tunnel: $tunnel)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ActivityScreenCopyWith<$Res> implements $TunnelsScreenCopyWith<$Res> {
+  factory $ActivityScreenCopyWith(ActivityScreen value, $Res Function(ActivityScreen) _then) = _$ActivityScreenCopyWithImpl;
+@useResult
+$Res call({
+ Tunnel tunnel
+});
+
+
+$TunnelCopyWith<$Res> get tunnel;
+
+}
+/// @nodoc
+class _$ActivityScreenCopyWithImpl<$Res>
+    implements $ActivityScreenCopyWith<$Res> {
+  _$ActivityScreenCopyWithImpl(this._self, this._then);
+
+  final ActivityScreen _self;
+  final $Res Function(ActivityScreen) _then;
+
+/// Create a copy of TunnelsScreen
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? tunnel = null,}) {
+  return _then(ActivityScreen(
+null == tunnel ? _self.tunnel : tunnel // ignore: cast_nullable_to_non_nullable
+as Tunnel,
+  ));
+}
+
+/// Create a copy of TunnelsScreen
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TunnelCopyWith<$Res> get tunnel {
+  
+  return $TunnelCopyWith<$Res>(_self.tunnel, (value) {
+    return _then(_self.copyWith(tunnel: value));
+  });
+}
 }
 
 /// @nodoc

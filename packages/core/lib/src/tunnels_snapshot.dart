@@ -123,11 +123,33 @@ sealed class const TunnelStatus._() with _$TunnelStatus {
 }
 
 @freezed
+sealed class const TunnelActivity._() with _$TunnelActivity {
+  const factory({required DateTime at, required TunnelStatus status}) =
+      _TunnelActivity;
+
+  static TunnelActivity fromJson(Object? json) => switch (json) {
+    {'at': final int at} => TunnelActivity(
+      at: DateTime.fromMillisecondsSinceEpoch(at),
+      status: TunnelStatus.fromJson(json),
+    ),
+    _ => throw FormatException('Not an activity: $json'),
+  };
+
+  Map<String, Object?> toJson() => {
+    'at': at.millisecondsSinceEpoch,
+    ...status.toJson(),
+  };
+}
+
+/// [activity] holds each tunnel's recent changes, oldest first, since the
+/// agent started.
+@freezed
 sealed class const TunnelsSnapshot._() with _$TunnelsSnapshot {
   const factory({
     @Default([]) List<Tunnel> tunnels,
     @Default({}) Map<String, TunnelStatus> statuses,
     @Default({}) Map<String, TunnelColour> groupColours,
+    @Default({}) Map<String, List<TunnelActivity>> activity,
   }) = _TunnelsSnapshot;
 
   static TunnelsSnapshot fromJson(Object? json) => switch (json) {
@@ -142,6 +164,18 @@ sealed class const TunnelsSnapshot._() with _$TunnelsSnapshot {
           (id, status) => MapEntry(id, TunnelStatus.fromJson(status)),
         ),
         groupColours: groupColoursFromJson(fields['groupColours']),
+        activity: switch (fields['activity']) {
+          final Map<String, Object?> activity => {
+            for (final MapEntry(key: id, :value) in activity.entries)
+              if (value case final List<Object?> entries)
+                id: [
+                  for (final entry in entries)
+                    if (entry case {'at': int()})
+                      TunnelActivity.fromJson(entry),
+                ],
+          },
+          _ => const {},
+        },
       ),
     _ => throw FormatException('Not a snapshot: $json'),
   };
@@ -151,9 +185,16 @@ sealed class const TunnelsSnapshot._() with _$TunnelsSnapshot {
     'statuses': statuses.map((id, status) => MapEntry(id, status.toJson())),
     if (groupColours.isNotEmpty)
       'groupColours': groupColoursToJson(groupColours),
+    if (activity.isNotEmpty)
+      'activity': activity.map(
+        (id, entries) =>
+            MapEntry(id, entries.map((entry) => entry.toJson()).toList()),
+      ),
   };
 
   TunnelStatus statusOf(String id) => statuses[id] ?? const Stopped();
+
+  List<TunnelActivity> activityOf(String id) => activity[id] ?? const [];
 
   /// A coloured group's colour, or else the tunnel's own.
   TunnelColour? colourOf(Tunnel tunnel) =>

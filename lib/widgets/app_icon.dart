@@ -11,6 +11,7 @@ abstract final class AppIcons {
   static const chevronLeft = AppIconData._('chevron-left');
   static const chevronRight = AppIconData._('chevron-right');
   static const copy = AppIconData._('copy');
+  static const history = AppIconData._('history');
   static const pencil = AppIconData._('pencil');
   static const plus = AppIconData._('plus');
   static const settings = AppIconData._('settings');

@@ -107,6 +107,72 @@ void main() {
     );
   });
 
+  test('a snapshot with activity round-trips', () {
+    final snapshot = TunnelsSnapshot(
+      tunnels: const [database],
+      activity: {
+        'a1': [
+          TunnelActivity(
+            at: DateTime(2026, 12, 10, 9, 30),
+            status: const Connected(),
+          ),
+          TunnelActivity(
+            at: DateTime(2026, 12, 10, 9, 41, 7),
+            status: const Failed(
+              'Permission denied',
+              failure: TunnelFailure.loginRefused,
+            ),
+          ),
+        ],
+      },
+    );
+
+    expect(
+      TunnelsSnapshot.fromJson(
+        throughJson(snapshot.toJson())! as Map<String, Object?>,
+      ),
+      snapshot,
+    );
+  });
+
+  test('a snapshot without activity has none', () {
+    expect(
+      TunnelsSnapshot.fromJson({
+        'tunnels': const <Object?>[],
+        'statuses': const <String, Object?>{},
+      }).activityOf('a1'),
+      isEmpty,
+    );
+  });
+
+  test('an activity without a time is left out', () {
+    expect(
+      TunnelsSnapshot.fromJson({
+        'tunnels': const <Object?>[],
+        'statuses': const <String, Object?>{},
+        'activity': {
+          'a1': [
+            {'status': 'connected'},
+            {'at': 0, 'status': 'stopped'},
+          ],
+        },
+      }).activityOf('a1'),
+      [
+        TunnelActivity(
+          at: DateTime.fromMillisecondsSinceEpoch(0),
+          status: const Stopped(),
+        ),
+      ],
+    );
+  });
+
+  test('an activity without a time is a FormatException on its own', () {
+    expect(
+      () => TunnelActivity.fromJson({'status': 'connected'}),
+      throwsFormatException,
+    );
+  });
+
   test("a coloured group's colour wins over a tunnel's own", () {
     final grouped = database.copyWith(group: 'Prod');
     const snapshot = TunnelsSnapshot(
