@@ -6,6 +6,9 @@ class const TunnelsHeader({
   super.key,
   required final String title,
   required final bool isFormOpen,
+
+  /// What the button that closes the open form or view says.
+  final String closeLabel = 'Cancel',
   required final void Function() onPressed,
   required final void Function() onSettings,
 }) extends StatelessWidget {
@@ -22,6 +25,8 @@ class const TunnelsHeader({
           Expanded(
             child: Text(
               title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
@@ -32,7 +37,7 @@ class const TunnelsHeader({
               icon: AppIcon(AppIcons.settings, color: colors.textSecondary),
             ),
           IconButton(
-            tooltip: isFormOpen ? 'Cancel' : 'Add tunnel',
+            tooltip: isFormOpen ? closeLabel : 'Add tunnel',
             onPressed: onPressed,
             icon: AnimatedRotation(
               turns: isFormOpen ? 1 / 8 : 0,

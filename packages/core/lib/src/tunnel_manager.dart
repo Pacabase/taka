@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:bloc/bloc.dart';
 import 'package:collection/collection.dart';
@@ -43,6 +44,10 @@ class TunnelManager({
   ],
   final Duration lockedRecheck = const Duration(seconds: 5),
   final Duration stableAfter = const Duration(minutes: 1),
+
+  /// How many of each tunnel's latest changes its activity keeps.
+  final int activityKept = 30,
+  final DateTime Function() clock = DateTime.now,
 }) extends Cubit<TunnelsSnapshot> {
   final Map<String, TunnelSession> _sessions = {};
   Future<void>? _closing;
@@ -229,13 +234,41 @@ class TunnelManager({
     if (_closing != null) return;
 
     final TunnelBook(:tunnels, :groupColours) = book ?? this.book;
+    final statuses = _sessions.map(
+      (id, session) => MapEntry(id, session.status),
+    );
+    final now = clock();
     emit(
       TunnelsSnapshot(
         tunnels: tunnels,
-        statuses: _sessions.map((id, session) => MapEntry(id, session.status)),
+        statuses: statuses,
         groupColours: groupColours,
+        activity: {
+          for (final Tunnel(:id) in tunnels)
+            if (_activityOf(id, statuses[id] ?? const Stopped(), now)
+                case final activity when activity.isNotEmpty)
+              id: activity,
+        },
       ),
     );
+  }
+
+  // A warning coming and going isn't news: it would push out what is.
+  List<TunnelActivity> _activityOf(
+    String id,
+    TunnelStatus status,
+    DateTime at,
+  ) {
+    final activity = state.activityOf(id);
+    final previous = state.statusOf(id);
+    if (status == previous || (status is Connected && previous is Connected)) {
+      return activity;
+    }
+
+    return [
+      ...activity.skip(max(0, activity.length + 1 - activityKept)),
+      TunnelActivity(at: at, status: status),
+    ];
   }
 
   // Which tunnels are on is saved when it changes, so a crash restores them too.

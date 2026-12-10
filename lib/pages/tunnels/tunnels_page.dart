@@ -9,6 +9,7 @@ import 'package:taka/pages/login_prompt/login_prompt_cubit.dart';
 import 'package:taka/pages/login_prompt/login_prompt_form.dart';
 import 'package:taka/pages/tunnels/tunnels_bloc.dart';
 import 'package:taka/pages/tunnels/tunnels_screen_cubit.dart';
+import 'package:taka/pages/tunnels/widgets/activity_list.dart';
 import 'package:taka/pages/tunnels/widgets/group_form.dart';
 import 'package:taka/pages/tunnels/widgets/reorderable_rows.dart';
 import 'package:taka/pages/tunnels/widgets/tunnel_form.dart';
@@ -68,8 +69,10 @@ class const _TunnelsView() extends StatelessWidget {
                   NewTunnelScreen() => 'New tunnel',
                   EditTunnelScreen() => 'Edit tunnel',
                   EditGroupScreen() => 'Edit group',
+                  ActivityScreen(:final tunnel) => 'Activity: ${tunnel.title}',
                 },
                 isFormOpen: isOpen,
+                closeLabel: screen is ActivityScreen ? 'Close' : 'Cancel',
                 onPressed: isOpen ? screens.closeForm : screens.openTunnel,
                 onSettings: () =>
                     Navigator.pushNamed(context, TakaApp.settingsRoute),
@@ -92,6 +95,7 @@ class const _TunnelsView() extends StatelessWidget {
                     ListScreen() => _TunnelList(
                       key: const ValueKey('list'),
                       onEdit: screens.openTunnel,
+                      onActivity: screens.showActivity,
                       onEditGroup: screens.editGroup,
                       onAdd: (kind) => screens.openTunnel(null, kind),
                     ),
@@ -122,6 +126,10 @@ class const _TunnelsView() extends StatelessWidget {
                         screens.closeForm();
                       },
                       onCancel: screens.closeForm,
+                    ),
+                    ActivityScreen(:final tunnel) => _ActivityScreen(
+                      key: ValueKey('activity ${tunnel.id}'),
+                      tunnel: tunnel,
                     ),
                   },
                 ),
@@ -171,9 +179,24 @@ class const _TunnelFormScreen({
   }
 }
 
+class const _ActivityScreen({super.key, required final Tunnel tunnel})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ActivityList(
+    tunnel: tunnel,
+    activity: context.select(
+      (TunnelsBloc bloc) => switch (bloc.state) {
+        Ready(:final snapshot) => snapshot.activityOf(tunnel.id),
+        _ => const <TunnelActivity>[],
+      },
+    ),
+  );
+}
+
 class const _TunnelList({
   super.key,
   required final void Function(Tunnel tunnel) onEdit,
+  required final void Function(Tunnel tunnel) onActivity,
   required final void Function(String group, TunnelColour? colour) onEditGroup,
   required final void Function(TunnelKind kind) onAdd,
 }) extends StatelessWidget {
@@ -220,6 +243,7 @@ class const _TunnelList({
         Ready(:final snapshot) => _TunnelRows(
           snapshot: snapshot,
           onEdit: onEdit,
+          onActivity: onActivity,
           onEditGroup: onEditGroup,
         ),
       },
@@ -230,6 +254,7 @@ class const _TunnelList({
 class const _TunnelRows({
   required final TunnelsSnapshot snapshot,
   required final void Function(Tunnel tunnel) onEdit,
+  required final void Function(Tunnel tunnel) onActivity,
   required final void Function(String group, TunnelColour? colour) onEditGroup,
 }) extends StatelessWidget {
   @override
@@ -297,6 +322,7 @@ class const _TunnelRows({
                         context,
                         AgentCommand.trustHostKey(tunnel.id, fingerprint),
                       ),
+                      onActivity: () => onActivity(tunnel),
                       onEdit: () => onEdit(tunnel),
                       onDelete: () =>
                           _send(context, AgentCommand.remove(tunnel.id)),

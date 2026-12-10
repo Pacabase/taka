@@ -19,6 +19,7 @@ class const TunnelTile({
   final ({Color colour, bool isFirst, bool isLast})? guide,
   required final void Function() onToggle,
   required final void Function(String fingerprint) onTrust,
+  required final void Function() onActivity,
   required final void Function() onEdit,
   required final void Function() onDelete,
 
@@ -200,6 +201,14 @@ class _TunnelTileState extends State<TunnelTile> {
                                     : colors.green,
                               ),
                             ),
+                          IconButton(
+                            tooltip: 'Activity',
+                            onPressed: widget.onActivity,
+                            icon: AppIcon(
+                              AppIcons.history,
+                              color: colors.textSecondary,
+                            ),
+                          ),
                           IconButton(
                             tooltip: 'Edit',
                             onPressed: widget.onEdit,

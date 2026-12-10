@@ -150,4 +150,32 @@ void main() {
 
     expect(cubit.state.screen, const EditGroupScreen('Work', null));
   });
+
+  test("a tunnel's activity opens, and closes like a form", () async {
+    await snapshot([database]);
+
+    cubit.showActivity(database);
+    expect(cubit.state.screen, const ActivityScreen(database));
+
+    cubit.closeForm();
+    expect(cubit.state.screen, const ListScreen());
+  });
+
+  test("a tunnel's activity closes when the tunnel goes", () async {
+    await snapshot([database]);
+    cubit.showActivity(database);
+
+    await snapshot([]);
+
+    expect(cubit.state.screen, const ListScreen());
+  });
+
+  test("a tunnel's activity stays while the tunnel does", () async {
+    await snapshot([database]);
+    cubit.showActivity(database);
+
+    await snapshot([database.copyWith(name: 'Renamed')]);
+
+    expect(cubit.state.screen, const ActivityScreen(database));
+  });
 }

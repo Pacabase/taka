@@ -878,6 +878,89 @@ void main() {
     expect(find.text('New tunnel'), findsOneWidget);
     expect(find.text('To'), findsNothing);
   });
+
+  group("a tunnel's Activity", () {
+    final at = DateTime.now();
+
+    Future<void> openActivity(WidgetTester tester) async {
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.text('Database')));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Activity'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('lists what happened, newest first', (tester) async {
+      await pumpPage(
+        tester,
+        initialState: Ready(
+          TunnelsSnapshot(
+            tunnels: const [database, proxy],
+            activity: {
+              'a1': [
+                TunnelActivity(at: at, status: const Connecting()),
+                TunnelActivity(
+                  at: at,
+                  status: const Failed(
+                    'Permission denied',
+                    failure: TunnelFailure.loginRefused,
+                  ),
+                ),
+              ],
+            },
+          ),
+        ),
+      );
+
+      await openActivity(tester);
+
+      expect(find.text('Activity: Database'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('The server refused the login.')).dy,
+        lessThan(tester.getTopLeft(find.text('Connecting')).dy),
+      );
+    });
+
+    testWidgets('says when nothing has happened yet', (tester) async {
+      await pumpPage(tester);
+
+      await openActivity(tester);
+
+      expect(find.text('Nothing yet'), findsOneWidget);
+    });
+
+    testWidgets('shows a change as it comes', (tester) async {
+      final states = StreamController<TunnelsState>();
+      addTearDown(states.close);
+      await pumpPage(tester, states: states.stream);
+      await openActivity(tester);
+
+      states.add(
+        Ready(
+          TunnelsSnapshot(
+            tunnels: const [database, proxy],
+            activity: {
+              'a1': [TunnelActivity(at: at, status: const Connected())],
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Connected'), findsOneWidget);
+    });
+
+    testWidgets('Close goes back to the list', (tester) async {
+      await pumpPage(tester);
+      await openActivity(tester);
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tunnels'), findsOneWidget);
+    });
+  });
 }
 
 class _MockTunnelsBloc extends MockBloc<TunnelsEvent, TunnelsState>

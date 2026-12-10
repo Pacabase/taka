@@ -1415,6 +1415,20 @@ void main() {
       });
     });
 
+    test('adds the drop and the reconnect to the activity', () {
+      dropped((manager, time) {
+        drop(time, closed);
+        time.elapse(const Duration(seconds: 1));
+
+        expect(manager.state.activityOf('a1').map((entry) => entry.status), [
+          const Connecting(),
+          const Connected(),
+          Reconnecting(closed.message, failure: TunnelFailure.dropped),
+          const Connected(),
+        ]);
+      });
+    });
+
     test('waits for the user when the server has a new key by then', () {
       dropped((manager, time) {
         failures.add(
@@ -2177,6 +2191,19 @@ void main() {
       });
     });
 
+    test('leaves the activity as it was', () {
+      warned(database, (manager, time) {
+        final before = manager.state.activityOf('a1');
+        sshSays(refused);
+        time
+          ..flushMicrotasks()
+          ..elapse(lifetime);
+
+        expect(before, hasLength(2));
+        expect(manager.state.activityOf('a1'), before);
+      });
+    });
+
     test("keeps a SOCKS proxy connected with ssh's reason", () {
       warned(proxy, (manager, time) {
         sshSays(refused);
@@ -2923,6 +2950,88 @@ void main() {
     await manager.toggle('a1');
 
     verifyNever(openAnyTunnel);
+  });
+
+  group('activity', () {
+    final at = DateTime(2026, 12, 10, 9, 30);
+
+    Future<TunnelManager> recording({int activityKept = 30}) async {
+      final manager = TunnelManager(
+        store: store,
+        client: client,
+        activityKept: activityKept,
+        clock: () => at,
+      );
+      addTearDown(manager.close);
+      await manager.load();
+      return manager;
+    }
+
+    test('is empty for a tunnel that has not been on', () async {
+      final manager = await recording();
+
+      expect(manager.state.activityOf('a1'), isEmpty);
+      expect(manager.state.activity, isEmpty);
+    });
+
+    test('records connecting, connected and stopped, with the time', () async {
+      final manager = await recording();
+
+      await manager.toggle('a1');
+      await pumpEventQueue();
+      await manager.toggle('a1');
+
+      expect(manager.state.activityOf('a1'), [
+        TunnelActivity(at: at, status: const Connecting()),
+        TunnelActivity(at: at, status: const Connected()),
+        TunnelActivity(at: at, status: const Stopped()),
+      ]);
+      expect(manager.state.activityOf('b2'), isEmpty);
+    });
+
+    test('records why a tunnel failed', () async {
+      const denied = SshLoginRefusedException(
+        'deploy@bastion: Permission denied (publickey).',
+      );
+      when(openAnyTunnel).thenAnswer((_) async => throw denied);
+      final manager = await recording();
+
+      await manager.toggle('a1');
+      await pumpEventQueue();
+
+      expect(manager.state.activityOf('a1').map((entry) => entry.status), [
+        const Connecting(),
+        Failed(denied.message, failure: TunnelFailure.loginRefused),
+      ]);
+    });
+
+    test('keeps only the latest changes', () async {
+      when(openAnyTunnel).thenAnswer((_) async => FakeTunnel(15432));
+      final manager = await recording(activityKept: 4);
+
+      for (var turn = 0; turn < 2; turn++) {
+        await manager.toggle('a1');
+        await pumpEventQueue();
+        await manager.toggle('a1');
+      }
+
+      expect(manager.state.activityOf('a1').map((entry) => entry.status), [
+        const Stopped(),
+        const Connecting(),
+        const Connected(),
+        const Stopped(),
+      ]);
+    });
+
+    test('goes with its tunnel', () async {
+      final manager = await recording();
+      await manager.toggle('a1');
+      await pumpEventQueue();
+
+      await manager.remove('a1');
+
+      expect(manager.state.activity, isEmpty);
+    });
   });
 }
 
