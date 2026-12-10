@@ -291,6 +291,69 @@ void main() {
     });
   });
 
+  group('tags', () {
+    const a = Tunnel(
+      id: 'a',
+      forward: SocksProxy(localPort: 1),
+      tags: ['web', 'Prod'],
+    );
+    const b = Tunnel(id: 'b', forward: SocksProxy(localPort: 2));
+    const c = Tunnel(
+      id: 'c',
+      forward: SocksProxy(localPort: 3),
+      tags: ['Prod'],
+    );
+
+    test('tags round-trip, and are left out when there are none', () {
+      expect(a.toJson()['tags'], ['web', 'Prod']);
+      expect(Tunnel.fromJson(a.toJson()), a);
+      expect(b.toJson().containsKey('tags'), isFalse);
+      expect(Tunnel.fromJson(b.toJson()).tags, isEmpty);
+    });
+
+    test('reads tags trimmed, without blanks, repeats or other values', () {
+      expect(
+        Tunnel.fromJson({
+          'id': 'p',
+          'kind': 'socks',
+          'localPort': 1,
+          'tags': [' web ', '', 'WEB', 7, 'db'],
+        }).tags,
+        ['web', 'db'],
+      );
+      expect(
+        Tunnel.fromJson({
+          'id': 'p',
+          'kind': 'socks',
+          'localPort': 1,
+          'tags': 'web',
+        }).tags,
+        isEmpty,
+      );
+    });
+
+    test('lists each tag once, by name whatever its case', () {
+      expect(const [a, b, c].tags, ['Prod', 'web']);
+      expect(const [b].tags, isEmpty);
+    });
+
+    test('filters the tunnels by a tag, or keeps them all for none', () {
+      expect(const [a, b, c].taggedWith('Prod'), [a, c]);
+      expect(const [a, b, c].taggedWith('web'), [a]);
+      expect(const [a, b, c].taggedWith('prod'), isEmpty);
+      expect(const [a, b, c].taggedWith(null), [a, b, c]);
+    });
+
+    test('tagsLike spells each tag as one in use like it', () {
+      expect(tagsLike(['Prod', 'web'], ['prod', ' cache ', 'WEB']), [
+        'Prod',
+        'cache',
+        'web',
+      ]);
+      expect(tagsLike(const [], ['db', 'DB', '  ']), ['db']);
+    });
+  });
+
   group('groups', () {
     const a = Tunnel(id: 'a', forward: SocksProxy(localPort: 1), group: 'Prod');
     const b = Tunnel(id: 'b', forward: SocksProxy(localPort: 2));

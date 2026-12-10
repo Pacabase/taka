@@ -434,7 +434,7 @@ as TunnelColour?,
 /// @nodoc
 mixin _$TunnelsScreenState {
 
- TunnelsScreen get screen; List<String> get hosts; int get requests;
+ TunnelsScreen get screen; List<String> get hosts; int get requests; String? get tag;
 /// Create a copy of TunnelsScreenState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -446,20 +446,20 @@ $TunnelsScreenStateCopyWith<TunnelsScreenState> get copyWith => _$TunnelsScreenS
 @override
 bool operator ==(Object other) {
   final _this = this as TunnelsScreenState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TunnelsScreenState&&(identical(other.screen, _this.screen) || other.screen == _this.screen)&&const DeepCollectionEquality().equals(other.hosts, _this.hosts)&&(identical(other.requests, _this.requests) || other.requests == _this.requests));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TunnelsScreenState&&(identical(other.screen, _this.screen) || other.screen == _this.screen)&&const DeepCollectionEquality().equals(other.hosts, _this.hosts)&&(identical(other.requests, _this.requests) || other.requests == _this.requests)&&(identical(other.tag, _this.tag) || other.tag == _this.tag));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TunnelsScreenState;
-  return Object.hash(runtimeType,_this.screen,const DeepCollectionEquality().hash(_this.hosts),_this.requests);
+  return Object.hash(runtimeType,_this.screen,const DeepCollectionEquality().hash(_this.hosts),_this.requests,_this.tag);
 }
 
 @override
 String toString() {
   final _this = this as TunnelsScreenState;
-  return 'TunnelsScreenState(screen: ${_this.screen}, hosts: ${_this.hosts}, requests: ${_this.requests})';
+  return 'TunnelsScreenState(screen: ${_this.screen}, hosts: ${_this.hosts}, requests: ${_this.requests}, tag: ${_this.tag})';
 }
 
 
@@ -470,7 +470,7 @@ abstract mixin class $TunnelsScreenStateCopyWith<$Res>  {
   factory $TunnelsScreenStateCopyWith(TunnelsScreenState value, $Res Function(TunnelsScreenState) _then) = _$TunnelsScreenStateCopyWithImpl;
 @useResult
 $Res call({
- TunnelsScreen screen, List<String> hosts, int requests
+ TunnelsScreen screen, List<String> hosts, int requests, String? tag
 });
 
 
@@ -487,12 +487,13 @@ class _$TunnelsScreenStateCopyWithImpl<$Res>
 
 /// Create a copy of TunnelsScreenState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? screen = null,Object? hosts = null,Object? requests = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? screen = null,Object? hosts = null,Object? requests = null,Object? tag = freezed,}) {
   return _then(TunnelsScreenState(
 screen: null == screen ? _self.screen : screen // ignore: cast_nullable_to_non_nullable
 as TunnelsScreen,hosts: null == hosts ? _self.hosts : hosts // ignore: cast_nullable_to_non_nullable
 as List<String>,requests: null == requests ? _self.requests : requests // ignore: cast_nullable_to_non_nullable
-as int,
+as int,tag: freezed == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of TunnelsScreenState
@@ -583,10 +584,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TunnelsScreen screen,  List<String> hosts,  int requests)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TunnelsScreen screen,  List<String> hosts,  int requests,  String? tag)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TunnelsScreenState() when $default != null:
-return $default(_that.screen,_that.hosts,_that.requests);case _:
+return $default(_that.screen,_that.hosts,_that.requests,_that.tag);case _:
   return orElse();
 
 }
@@ -604,10 +605,10 @@ return $default(_that.screen,_that.hosts,_that.requests);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TunnelsScreen screen,  List<String> hosts,  int requests)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TunnelsScreen screen,  List<String> hosts,  int requests,  String? tag)  $default,) {final _that = this;
 switch (_that) {
 case _TunnelsScreenState():
-return $default(_that.screen,_that.hosts,_that.requests);}
+return $default(_that.screen,_that.hosts,_that.requests,_that.tag);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -621,10 +622,10 @@ return $default(_that.screen,_that.hosts,_that.requests);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TunnelsScreen screen,  List<String> hosts,  int requests)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TunnelsScreen screen,  List<String> hosts,  int requests,  String? tag)?  $default,) {final _that = this;
 switch (_that) {
 case _TunnelsScreenState() when $default != null:
-return $default(_that.screen,_that.hosts,_that.requests);case _:
+return $default(_that.screen,_that.hosts,_that.requests,_that.tag);case _:
   return null;
 
 }
@@ -636,7 +637,7 @@ return $default(_that.screen,_that.hosts,_that.requests);case _:
 
 
 class _TunnelsScreenState implements TunnelsScreenState {
-  const _TunnelsScreenState({this.screen = const ListScreen(),  List<String> hosts = const <String>[], this.requests = 0}): _hosts = hosts;
+  const _TunnelsScreenState({this.screen = const ListScreen(),  List<String> hosts = const <String>[], this.requests = 0, this.tag}): _hosts = hosts;
   
 
 @override@JsonKey() final  TunnelsScreen screen;
@@ -648,6 +649,7 @@ class _TunnelsScreenState implements TunnelsScreenState {
 }
 
 @override@JsonKey() final  int requests;
+@override final  String? tag;
 
 /// Create a copy of TunnelsScreenState
 /// with the given fields replaced by the non-null parameter values.
@@ -659,18 +661,18 @@ _$TunnelsScreenStateCopyWith<_TunnelsScreenState> get copyWith => __$TunnelsScre
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TunnelsScreenState&&(identical(other.screen, screen) || other.screen == screen)&&const DeepCollectionEquality().equals(other.hosts, _hosts)&&(identical(other.requests, requests) || other.requests == requests));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TunnelsScreenState&&(identical(other.screen, screen) || other.screen == screen)&&const DeepCollectionEquality().equals(other.hosts, _hosts)&&(identical(other.requests, requests) || other.requests == requests)&&(identical(other.tag, tag) || other.tag == tag));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,screen,const DeepCollectionEquality().hash(_hosts),requests);
+    return Object.hash(runtimeType,screen,const DeepCollectionEquality().hash(_hosts),requests,tag);
 }
 
 @override
 String toString() {
-    return 'TunnelsScreenState(screen: $screen, hosts: $hosts, requests: $requests)';
+    return 'TunnelsScreenState(screen: $screen, hosts: $hosts, requests: $requests, tag: $tag)';
 }
 
 
@@ -681,7 +683,7 @@ abstract mixin class _$TunnelsScreenStateCopyWith<$Res> implements $TunnelsScree
   factory _$TunnelsScreenStateCopyWith(_TunnelsScreenState value, $Res Function(_TunnelsScreenState) _then) = __$TunnelsScreenStateCopyWithImpl;
 @override @useResult
 $Res call({
- TunnelsScreen screen, List<String> hosts, int requests
+ TunnelsScreen screen, List<String> hosts, int requests, String? tag
 });
 
 
@@ -698,12 +700,13 @@ class __$TunnelsScreenStateCopyWithImpl<$Res>
 
 /// Create a copy of TunnelsScreenState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? screen = null,Object? hosts = null,Object? requests = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? screen = null,Object? hosts = null,Object? requests = null,Object? tag = freezed,}) {
   return _then(_TunnelsScreenState(
 screen: null == screen ? _self.screen : screen // ignore: cast_nullable_to_non_nullable
 as TunnelsScreen,hosts: null == hosts ? _self._hosts : hosts // ignore: cast_nullable_to_non_nullable
 as List<String>,requests: null == requests ? _self.requests : requests // ignore: cast_nullable_to_non_nullable
-as int,
+as int,tag: freezed == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

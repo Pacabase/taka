@@ -17,6 +17,9 @@ class const TunnelForm({
   final List<String> hosts = const [],
   final List<String> groups = const [],
   final Map<String, TunnelColour> groupColours = const {},
+
+  /// The other tunnels' tags, whose spelling a tag typed like one takes.
+  final List<String> tags = const [],
   required final void Function(Tunnel tunnel) onSave,
   required final void Function() onCancel,
 }) extends StatefulWidget {
@@ -34,6 +37,9 @@ class _TunnelFormState extends State<TunnelForm> {
   late final _toPort = TextEditingController();
   late final _name = TextEditingController(text: widget.initial?.name);
   late final _group = TextEditingController(text: widget.initial?.group);
+  late final _tags = TextEditingController(
+    text: widget.initial?.tags.join(', '),
+  );
   late TunnelColour? _colour = widget.initial?.colour;
   late final _fields = [
     _fromHost,
@@ -43,6 +49,7 @@ class _TunnelFormState extends State<TunnelForm> {
     _toPort,
     _name,
     _group,
+    _tags,
   ];
   ({String host, List<String> leftOut})? _pasted;
   late final _pasteCommand = _PasteCommandAction(onText: _fill);
@@ -272,6 +279,14 @@ class _TunnelFormState extends State<TunnelForm> {
                     _ => const SizedBox.shrink(),
                   },
                 ),
+                Labelled(
+                  label: 'Tags',
+                  child: Input(
+                    controller: _tags,
+                    hint: 'Optional, separated by commas',
+                    onSubmitted: _save,
+                  ),
+                ),
                 ListenableBuilder(
                   listenable: _group,
                   builder: (context, _) => _groupColour == null
@@ -422,6 +437,7 @@ class _TunnelFormState extends State<TunnelForm> {
       sshHost: sshHost,
       forward: forward,
       group: _typedGroup,
+      tags: tagsLike(widget.tags, _tags.text.split(',')),
       colour: _colour,
     );
   }

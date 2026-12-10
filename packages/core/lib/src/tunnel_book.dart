@@ -74,8 +74,8 @@ sealed class const TunnelBook._() with _$TunnelBook {
     ).pruned;
   }
 
-  /// With the tunnels of [other] not saved here yet, each in the group here
-  /// of its name in any case.
+  /// With the tunnels of [other] not saved here yet, each in the group and
+  /// with the tags here of its names in any case.
   TunnelBook imported(TunnelBook other) {
     final imported = [...tunnels];
     final ids = {for (final saved in imported) saved.id};
@@ -85,13 +85,15 @@ sealed class const TunnelBook._() with _$TunnelBook {
           final group? => groupLike(imported.groups, group),
           null => null,
         },
+        tags: tagsLike(imported.tags, read.tags),
       );
-      // A tunnel already saved stays in the group it has here.
+      // A tunnel already saved keeps the group and tags it has here.
       if (imported.any(
         (saved) =>
             tunnel.copyWith(
               id: saved.id,
               group: saved.group,
+              tags: saved.tags,
               colour: saved.colour,
             ) ==
             saved,

@@ -15,6 +15,7 @@ import 'package:taka/pages/login_prompt/login_prompt_cubit.dart';
 import 'package:taka/pages/login_prompt/login_prompt_form.dart';
 import 'package:taka/pages/tunnels/tunnels_bloc.dart';
 import 'package:taka/pages/tunnels/tunnels_page.dart';
+import 'package:taka/pages/tunnels/widgets/tag_filter.dart';
 import 'package:taka/pages/tunnels/widgets/tunnel_tile.dart';
 import 'package:taka/pages/tunnels/widgets/tunnels_header.dart';
 import 'package:taka/theme/app_theme.dart';
@@ -273,6 +274,80 @@ void main() {
     expect(isInGroup('Database'), isTrue);
     expect(isInGroup('Cache'), isTrue);
     expect(isInGroup('Proxy'), isFalse);
+  });
+
+  group('the tag filter', () {
+    final tagged = Ready(
+      TunnelsSnapshot(
+        tunnels: [
+          database.copyWith(tags: ['db']),
+          proxy.copyWith(tags: ['web']),
+        ],
+      ),
+    );
+
+    testWidgets('is not shown while no tunnel has a tag', (tester) async {
+      await pumpPage(tester);
+
+      expect(find.byType(TagFilter), findsNothing);
+    });
+
+    testWidgets('shows only the tunnels with the tag picked, then all', (
+      tester,
+    ) async {
+      await pumpPage(tester, initialState: tagged);
+      expect(find.text('Database'), findsOneWidget);
+      expect(find.text('Proxy'), findsOneWidget);
+
+      await tester.tap(find.text('db'));
+      await tester.pumpAndSettle();
+      expect(find.text('Database'), findsOneWidget);
+      expect(find.text('Proxy'), findsNothing);
+
+      await tester.tap(find.text('db'));
+      await tester.pumpAndSettle();
+      expect(find.text('Proxy'), findsOneWidget);
+    });
+
+    testWidgets('keeps the tunnels from being dragged while on', (
+      tester,
+    ) async {
+      final bloc = await pumpPage(
+        tester,
+        initialState: Ready(
+          TunnelsSnapshot(
+            tunnels: [
+              database.copyWith(tags: ['db']),
+              proxy.copyWith(tags: ['db']),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.text('db'));
+      await tester.pumpAndSettle();
+
+      final drag = await tester.startGesture(
+        tester.getCenter(find.text('Database')),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var step = 0; step < 10; step++) {
+        await drag.moveBy(const Offset(0, 10));
+        await tester.pump();
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
+
+      verifyNever(
+        () => bloc.add(
+          const TunnelsEvent.send(
+            AgentCommand.arrange([
+              (id: 'b2', group: null),
+              (id: 'a1', group: null),
+            ]),
+          ),
+        ),
+      );
+    });
   });
 
   group("a group's Edit", () {

@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Tunnel {
 
- String get id; String get name; String get sshHost; TunnelForward get forward; String? get group;/// Shown when its group has no colour of its own.
+ String get id; String get name; String get sshHost; TunnelForward get forward; String? get group;/// Each spelt one way across all tunnels, as [tagsLike] makes them.
+ List<String> get tags;/// Shown when its group has no colour of its own.
  TunnelColour? get colour;
 /// Create a copy of Tunnel
 /// with the given fields replaced by the non-null parameter values.
@@ -28,14 +29,14 @@ $TunnelCopyWith<Tunnel> get copyWith => _$TunnelCopyWithImpl<Tunnel>(this as Tun
 @override
 bool operator ==(Object other) {
   final _this = this as Tunnel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tunnel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.sshHost, _this.sshHost) || other.sshHost == _this.sshHost)&&(identical(other.forward, _this.forward) || other.forward == _this.forward)&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.colour, _this.colour) || other.colour == _this.colour));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tunnel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.sshHost, _this.sshHost) || other.sshHost == _this.sshHost)&&(identical(other.forward, _this.forward) || other.forward == _this.forward)&&(identical(other.group, _this.group) || other.group == _this.group)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.colour, _this.colour) || other.colour == _this.colour));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Tunnel;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.sshHost,_this.forward,_this.group,_this.colour);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.sshHost,_this.forward,_this.group,const DeepCollectionEquality().hash(_this.tags),_this.colour);
 }
 
 
@@ -47,7 +48,7 @@ abstract mixin class $TunnelCopyWith<$Res>  {
   factory $TunnelCopyWith(Tunnel value, $Res Function(Tunnel) _then) = _$TunnelCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String sshHost, TunnelForward forward, String? group, TunnelColour? colour
+ String id, String name, String sshHost, TunnelForward forward, String? group, List<String> tags, TunnelColour? colour
 });
 
 
@@ -64,14 +65,15 @@ class _$TunnelCopyWithImpl<$Res>
 
 /// Create a copy of Tunnel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? sshHost = null,Object? forward = null,Object? group = freezed,Object? colour = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? sshHost = null,Object? forward = null,Object? group = freezed,Object? tags = null,Object? colour = freezed,}) {
   return _then(Tunnel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,sshHost: null == sshHost ? _self.sshHost : sshHost // ignore: cast_nullable_to_non_nullable
 as String,forward: null == forward ? _self.forward : forward // ignore: cast_nullable_to_non_nullable
 as TunnelForward,group: freezed == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
-as String?,colour: freezed == colour ? _self.colour : colour // ignore: cast_nullable_to_non_nullable
+as String?,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
+as List<String>,colour: freezed == colour ? _self.colour : colour // ignore: cast_nullable_to_non_nullable
 as TunnelColour?,
   ));
 }
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String sshHost,  TunnelForward forward,  String? group,  TunnelColour? colour)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String sshHost,  TunnelForward forward,  String? group,  List<String> tags,  TunnelColour? colour)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Tunnel() when $default != null:
-return $default(_that.id,_that.name,_that.sshHost,_that.forward,_that.group,_that.colour);case _:
+return $default(_that.id,_that.name,_that.sshHost,_that.forward,_that.group,_that.tags,_that.colour);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.id,_that.name,_that.sshHost,_that.forward,_that.group,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String sshHost,  TunnelForward forward,  String? group,  TunnelColour? colour)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String sshHost,  TunnelForward forward,  String? group,  List<String> tags,  TunnelColour? colour)  $default,) {final _that = this;
 switch (_that) {
 case _Tunnel():
-return $default(_that.id,_that.name,_that.sshHost,_that.forward,_that.group,_that.colour);}
+return $default(_that.id,_that.name,_that.sshHost,_that.forward,_that.group,_that.tags,_that.colour);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -201,10 +203,10 @@ return $default(_that.id,_that.name,_that.sshHost,_that.forward,_that.group,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String sshHost,  TunnelForward forward,  String? group,  TunnelColour? colour)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String sshHost,  TunnelForward forward,  String? group,  List<String> tags,  TunnelColour? colour)?  $default,) {final _that = this;
 switch (_that) {
 case _Tunnel() when $default != null:
-return $default(_that.id,_that.name,_that.sshHost,_that.forward,_that.group,_that.colour);case _:
+return $default(_that.id,_that.name,_that.sshHost,_that.forward,_that.group,_that.tags,_that.colour);case _:
   return null;
 
 }
@@ -216,7 +218,7 @@ return $default(_that.id,_that.name,_that.sshHost,_that.forward,_that.group,_tha
 
 
 class _Tunnel extends Tunnel {
-  const _Tunnel({required this.id, this.name = '', this.sshHost = '', required this.forward, this.group, this.colour}): super._();
+  const _Tunnel({required this.id, this.name = '', this.sshHost = '', required this.forward, this.group,  List<String> tags = const [], this.colour}): _tags = tags,super._();
   
 
 @override final  String id;
@@ -224,6 +226,15 @@ class _Tunnel extends Tunnel {
 @override@JsonKey() final  String sshHost;
 @override final  TunnelForward forward;
 @override final  String? group;
+/// Each spelt one way across all tunnels, as [tagsLike] makes them.
+ final  List<String> _tags;
+/// Each spelt one way across all tunnels, as [tagsLike] makes them.
+@override@JsonKey() List<String> get tags {
+  if (_tags is EqualUnmodifiableListView) return _tags;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tags);
+}
+
 /// Shown when its group has no colour of its own.
 @override final  TunnelColour? colour;
 
@@ -237,13 +248,13 @@ _$TunnelCopyWith<_Tunnel> get copyWith => __$TunnelCopyWithImpl<_Tunnel>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tunnel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.sshHost, sshHost) || other.sshHost == sshHost)&&(identical(other.forward, forward) || other.forward == forward)&&(identical(other.group, group) || other.group == group)&&(identical(other.colour, colour) || other.colour == colour));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tunnel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.sshHost, sshHost) || other.sshHost == sshHost)&&(identical(other.forward, forward) || other.forward == forward)&&(identical(other.group, group) || other.group == group)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.colour, colour) || other.colour == colour));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,sshHost,forward,group,colour);
+    return Object.hash(runtimeType,id,name,sshHost,forward,group,const DeepCollectionEquality().hash(_tags),colour);
 }
 
 
@@ -255,7 +266,7 @@ abstract mixin class _$TunnelCopyWith<$Res> implements $TunnelCopyWith<$Res> {
   factory _$TunnelCopyWith(_Tunnel value, $Res Function(_Tunnel) _then) = __$TunnelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String sshHost, TunnelForward forward, String? group, TunnelColour? colour
+ String id, String name, String sshHost, TunnelForward forward, String? group, List<String> tags, TunnelColour? colour
 });
 
 
@@ -272,14 +283,15 @@ class __$TunnelCopyWithImpl<$Res>
 
 /// Create a copy of Tunnel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? sshHost = null,Object? forward = null,Object? group = freezed,Object? colour = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? sshHost = null,Object? forward = null,Object? group = freezed,Object? tags = null,Object? colour = freezed,}) {
   return _then(_Tunnel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,sshHost: null == sshHost ? _self.sshHost : sshHost // ignore: cast_nullable_to_non_nullable
 as String,forward: null == forward ? _self.forward : forward // ignore: cast_nullable_to_non_nullable
 as TunnelForward,group: freezed == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
-as String?,colour: freezed == colour ? _self.colour : colour // ignore: cast_nullable_to_non_nullable
+as String?,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
+as List<String>,colour: freezed == colour ? _self.colour : colour // ignore: cast_nullable_to_non_nullable
 as TunnelColour?,
   ));
 }

@@ -18,6 +18,9 @@ sealed class const Tunnel._() with _$Tunnel {
     required TunnelForward forward,
     String? group,
 
+    /// Each spelt one way across all tunnels, as [tagsLike] makes them.
+    @Default([]) List<String> tags,
+
     /// Shown when its group has no colour of its own.
     TunnelColour? colour,
   }) = _Tunnel;
@@ -36,6 +39,13 @@ sealed class const Tunnel._() with _$Tunnel {
         sshHost: field<String>('sshHost') ?? '',
         forward: TunnelForward.fromJson(fields),
         group: groupNamed(field<String>('group')),
+        tags: switch (fields['tags']) {
+          final List<Object?> tags => tagsLike(
+            const [],
+            tags.whereType<String>(),
+          ),
+          _ => const [],
+        },
         colour: TunnelColour.fromName(fields['colour']),
       );
     }
@@ -49,6 +59,7 @@ sealed class const Tunnel._() with _$Tunnel {
     'sshHost': sshHost,
     ...forward.toJson(),
     'group': ?group,
+    if (tags.isNotEmpty) 'tags': tags,
     'colour': ?colour?.name,
   };
 
@@ -146,6 +157,17 @@ String groupLike(Iterable<String> groups, String typed, {String? except}) =>
         .firstOrNull ??
     typed;
 
+/// [typed] trimmed, without blanks or repeats in any case, each spelt as the
+/// tag in [known] like it.
+List<String> tagsLike(Iterable<String> known, Iterable<String> typed) {
+  final seen = <String>{};
+  return [
+    for (final tag in typed)
+      if (groupNamed(tag) case final named?)
+        if (seen.add(named.toLowerCase())) groupLike(known, named),
+  ];
+}
+
 String? _groupAt(List<TunnelListRow> rows, int index) =>
     switch (index >= 0 && index < rows.length ? rows[index] : null) {
       TunnelRow(:final tunnel) => tunnel.group,
@@ -156,6 +178,13 @@ String? _groupAt(List<TunnelListRow> rows, int index) =>
 extension TunnelOrder on List<Tunnel> {
   List<String> get groups =>
       {for (final tunnel in this) ?tunnel.group}.sorted(compareAsciiLowerCase);
+
+  List<String> get tags =>
+      {for (final tunnel in this) ...tunnel.tags}.sorted(compareAsciiLowerCase);
+
+  List<Tunnel> taggedWith(String? tag) => tag == null
+      ? this
+      : where((tunnel) => tunnel.tags.contains(tag)).toList();
 
   /// As the window and tray list them: each group where its first tunnel is,
   /// after a header, with all its tunnels together.

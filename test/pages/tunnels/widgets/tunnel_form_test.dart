@@ -18,6 +18,7 @@ void main() {
     List<String> hosts = const [],
     List<String> groups = const [],
     Map<String, TunnelColour> groupColours = const {},
+    List<String> tags = const [],
   }) async {
     saved = [];
     cancels = 0;
@@ -30,6 +31,7 @@ void main() {
             hosts: hosts,
             groups: groups,
             groupColours: groupColours,
+            tags: tags,
             onSave: saved.add,
             onCancel: () => cancels++,
           ),
@@ -125,7 +127,7 @@ void main() {
     await tester.enterText(field(5), '/var/run/docker.sock');
     await tester.pump();
 
-    expect(find.byType(TextField), findsNWidgets(6));
+    expect(find.byType(TextField), findsNWidgets(7));
     await tester.tap(find.text('Add'));
 
     expect(
@@ -791,7 +793,7 @@ void main() {
       await pumpForm(tester);
       await paste(tester, 3, 'ssh -L 2375:/var/run/docker.sock bastion');
 
-      expect(find.byType(TextField), findsNWidgets(6));
+      expect(find.byType(TextField), findsNWidgets(7));
       await tester.tap(find.text('Add'));
       expect(
         saved.single.forward,
@@ -995,6 +997,64 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       expect(cancels, 1);
+    });
+  });
+
+  group('the tags', () {
+    Finder tagsField() => find.byType(TextField).last;
+
+    testWidgets('are saved split at commas, trimmed, without blanks', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await fillLocal(tester);
+      await tester.enterText(tagsField(), ' db , , web,DB ');
+      await tester.pump();
+
+      await tester.tap(find.text('Add'));
+
+      expect(saved.single.tags, ['db', 'web']);
+    });
+
+    testWidgets('left empty are none', (tester) async {
+      await pumpForm(tester);
+      await fillLocal(tester);
+
+      await tester.tap(find.text('Add'));
+
+      expect(saved.single.tags, isEmpty);
+    });
+
+    testWidgets('typed in another case, are the ones in use', (tester) async {
+      await pumpForm(tester, tags: ['Prod']);
+      await fillLocal(tester);
+      await tester.enterText(tagsField(), 'prod, cache');
+      await tester.pump();
+
+      await tester.tap(find.text('Add'));
+
+      expect(saved.single.tags, ['Prod', 'cache']);
+    });
+
+    testWidgets("show the tunnel's own, and can be taken off", (tester) async {
+      const tunnel = Tunnel(
+        id: 'a',
+        sshHost: 'db',
+        forward: LocalForward(
+          localPort: 15432,
+          remoteHost: 'localhost',
+          remotePort: 5432,
+        ),
+        tags: ['db', 'web'],
+      );
+      await pumpForm(tester, initial: tunnel);
+      expect(find.text('db, web'), findsOneWidget);
+
+      await tester.enterText(tagsField(), 'web');
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+
+      expect(saved.single.tags, ['web']);
     });
   });
 }

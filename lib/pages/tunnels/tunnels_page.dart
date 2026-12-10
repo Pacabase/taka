@@ -11,6 +11,7 @@ import 'package:taka/pages/tunnels/tunnels_bloc.dart';
 import 'package:taka/pages/tunnels/tunnels_screen_cubit.dart';
 import 'package:taka/pages/tunnels/widgets/group_form.dart';
 import 'package:taka/pages/tunnels/widgets/reorderable_rows.dart';
+import 'package:taka/pages/tunnels/widgets/tag_filter.dart';
 import 'package:taka/pages/tunnels/widgets/tunnel_form.dart';
 import 'package:taka/pages/tunnels/widgets/tunnel_tile.dart';
 import 'package:taka/pages/tunnels/widgets/tunnels_header.dart';
@@ -160,6 +161,16 @@ class const _TunnelFormScreen({
           _ => const <String, TunnelColour>{},
         },
       ),
+      tags: context.select(
+        (TunnelsBloc bloc) => switch (bloc.state) {
+          Ready(:final snapshot) =>
+            snapshot.tunnels
+                .where((tunnel) => tunnel.id != initial?.id)
+                .toList()
+                .tags,
+          _ => const <String>[],
+        },
+      ),
       onSave: (tunnel) {
         context.read<TunnelsBloc>().add(
           TunnelsEvent.send(AgentCommand.save(tunnel)),
@@ -217,10 +228,24 @@ class const _TunnelList({
             ),
           ),
         ),
-        Ready(:final snapshot) => _TunnelRows(
-          snapshot: snapshot,
-          onEdit: onEdit,
-          onEditGroup: onEditGroup,
+        Ready(:final snapshot) => Column(
+          children: [
+            if (snapshot.tunnels.tags case final tags when tags.isNotEmpty)
+              TagFilter(
+                tags: tags,
+                selected: context.select(
+                  (TunnelsScreenCubit cubit) => cubit.state.tag,
+                ),
+                onPick: context.read<TunnelsScreenCubit>().filter,
+              ),
+            Expanded(
+              child: _TunnelRows(
+                snapshot: snapshot,
+                onEdit: onEdit,
+                onEditGroup: onEditGroup,
+              ),
+            ),
+          ],
         ),
       },
     );
@@ -235,16 +260,19 @@ class const _TunnelRows({
   @override
   Widget build(BuildContext context) {
     final colors = context.theme;
-    final rows = snapshot.tunnels.rows;
+    final tag = context.select((TunnelsScreenCubit cubit) => cubit.state.tag);
+    final tunnels = snapshot.tunnels.taggedWith(tag);
+    final rows = tunnels.rows;
     final prompt = context.watch<LoginPromptCubit>().state;
 
     return ReorderableRows(
-      spanOf: (index) => rows[index].span,
-      settle: snapshot.tunnels.landingOf,
+      // Filtered, the hidden tunnels have no place to keep, so none moves.
+      spanOf: (index) => tag == null ? rows[index].span : 0,
+      settle: tunnels.landingOf,
       onReorder: (from, to) => _send(
         context,
         AgentCommand.arrange([
-          for (final tunnel in snapshot.tunnels.droppedAt(from, to))
+          for (final tunnel in tunnels.droppedAt(from, to))
             (id: tunnel.id, group: tunnel.group),
         ]),
       ),
@@ -267,7 +295,7 @@ class const _TunnelRows({
                 // Lifted, it shows the group it would land in.
                 final dropAt = ReorderableRows.dropIndexOf(context, index);
                 final group = switch (dropAt) {
-                  final to? => snapshot.tunnels.groupOnDrop(index, to),
+                  final to? => tunnels.groupOnDrop(index, to),
                   null => tunnel.group,
                 };
                 final groupColour = snapshot.groupColours[group];
