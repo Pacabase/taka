@@ -109,8 +109,16 @@ void main() {
     when(openAnySocksProxy).thenAnswer((_) async => FakeTunnel(1080));
   });
 
-  Future<TunnelManager> loaded() async {
-    final manager = TunnelManager(store: store, client: client);
+  Future<TunnelManager> loaded({
+    int activityKept = 30,
+    DateTime Function() clock = DateTime.now,
+  }) async {
+    final manager = TunnelManager(
+      store: store,
+      client: client,
+      activityKept: activityKept,
+      clock: clock,
+    );
     addTearDown(manager.close);
     await manager.load();
     return manager;
@@ -2953,26 +2961,13 @@ void main() {
   });
 
   group('activity', () {
-    final at = DateTime(2026, 12, 10, 9, 30);
+    final start = DateTime(2026, 12, 10, 9, 30);
+    DateTime at(int seconds) => start.add(Duration(seconds: seconds));
 
-    Future<TunnelManager> recording({int activityKept = 30}) async {
-      final manager = TunnelManager(
-        store: store,
-        client: client,
-        activityKept: activityKept,
-        clock: () => at,
-      );
-      addTearDown(manager.close);
-      await manager.load();
-      return manager;
+    Future<TunnelManager> recording({int activityKept = 30}) {
+      var seconds = 0;
+      return loaded(activityKept: activityKept, clock: () => at(seconds++));
     }
-
-    test('is empty for a tunnel that has not been on', () async {
-      final manager = await recording();
-
-      expect(manager.state.activityOf('a1'), isEmpty);
-      expect(manager.state.activity, isEmpty);
-    });
 
     test('records connecting, connected and stopped, with the time', () async {
       final manager = await recording();
@@ -2981,11 +2976,13 @@ void main() {
       await pumpEventQueue();
       await manager.toggle('a1');
 
-      expect(manager.state.activityOf('a1'), [
-        TunnelActivity(at: at, status: const Connecting()),
-        TunnelActivity(at: at, status: const Connected()),
-        TunnelActivity(at: at, status: const Stopped()),
-      ]);
+      final [connecting, connected, stopped] = manager.state.activityOf('a1');
+      expect(
+        [connecting.status, connected.status, stopped.status],
+        const [Connecting(), Connected(), Stopped()],
+      );
+      expect(connecting.at.isBefore(connected.at), isTrue);
+      expect(connected.at.isBefore(stopped.at), isTrue);
       expect(manager.state.activityOf('b2'), isEmpty);
     });
 
@@ -3006,6 +3003,7 @@ void main() {
     });
 
     test('keeps only the latest changes', () async {
+      // A fresh tunnel each time: the shared one stays closed after a stop.
       when(openAnyTunnel).thenAnswer((_) async => FakeTunnel(15432));
       final manager = await recording(activityKept: 4);
 
@@ -3026,11 +3024,13 @@ void main() {
     test('goes with its tunnel', () async {
       final manager = await recording();
       await manager.toggle('a1');
+      await manager.toggle('b2');
       await pumpEventQueue();
+      expect(manager.state.activity.keys, unorderedEquals(['a1', 'b2']));
 
       await manager.remove('a1');
 
-      expect(manager.state.activity, isEmpty);
+      expect(manager.state.activity.keys, ['b2']);
     });
   });
 }

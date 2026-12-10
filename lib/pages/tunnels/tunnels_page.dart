@@ -130,6 +130,7 @@ class const _TunnelsView() extends StatelessWidget {
                     ActivityScreen(:final tunnel) => _ActivityScreen(
                       key: ValueKey('activity ${tunnel.id}'),
                       tunnel: tunnel,
+                      onClose: screens.closeForm,
                     ),
                   },
                 ),
@@ -179,16 +180,25 @@ class const _TunnelFormScreen({
   }
 }
 
-class const _ActivityScreen({super.key, required final Tunnel tunnel})
-    extends StatelessWidget {
+class const _ActivityScreen({
+  super.key,
+  required final Tunnel tunnel,
+  required final void Function() onClose,
+}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => ActivityList(
-    tunnel: tunnel,
-    activity: context.select(
-      (TunnelsBloc bloc) => switch (bloc.state) {
-        Ready(:final snapshot) => snapshot.activityOf(tunnel.id),
-        _ => const <TunnelActivity>[],
-      },
+  Widget build(BuildContext context) => CallbackShortcuts(
+    bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
+    child: Focus(
+      autofocus: true,
+      child: ActivityList(
+        tunnel: tunnel,
+        activity: context.select(
+          (TunnelsBloc bloc) => switch (bloc.state) {
+            Ready(:final snapshot) => snapshot.activityOf(tunnel.id),
+            _ => const <TunnelActivity>[],
+          },
+        ),
+      ),
     ),
   );
 }

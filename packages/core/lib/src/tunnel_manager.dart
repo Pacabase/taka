@@ -44,8 +44,6 @@ class TunnelManager({
   ],
   final Duration lockedRecheck = const Duration(seconds: 5),
   final Duration stableAfter = const Duration(minutes: 1),
-
-  /// How many of each tunnel's latest changes its activity keeps.
   final int activityKept = 30,
   final DateTime Function() clock = DateTime.now,
 }) extends Cubit<TunnelsSnapshot> {

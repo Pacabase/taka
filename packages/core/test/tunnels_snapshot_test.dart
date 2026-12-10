@@ -145,17 +145,30 @@ void main() {
     );
   });
 
-  test('an activity without a time is a FormatException', () {
+  test('an activity without a time is left out', () {
     expect(
-      () => TunnelsSnapshot.fromJson({
+      TunnelsSnapshot.fromJson({
         'tunnels': const <Object?>[],
         'statuses': const <String, Object?>{},
         'activity': {
           'a1': [
             {'status': 'connected'},
+            {'at': 0, 'status': 'stopped'},
           ],
         },
-      }),
+      }).activityOf('a1'),
+      [
+        TunnelActivity(
+          at: DateTime.fromMillisecondsSinceEpoch(0),
+          status: const Stopped(),
+        ),
+      ],
+    );
+  });
+
+  test('an activity without a time is a FormatException on its own', () {
+    expect(
+      () => TunnelActivity.fromJson({'status': 'connected'}),
       throwsFormatException,
     );
   });

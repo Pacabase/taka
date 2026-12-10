@@ -122,7 +122,6 @@ sealed class const TunnelStatus._() with _$TunnelStatus {
   };
 }
 
-/// The [status] a tunnel came to, and when.
 @freezed
 sealed class const TunnelActivity._() with _$TunnelActivity {
   const factory({required DateTime at, required TunnelStatus status}) =
@@ -169,7 +168,11 @@ sealed class const TunnelsSnapshot._() with _$TunnelsSnapshot {
           final Map<String, Object?> activity => {
             for (final MapEntry(key: id, :value) in activity.entries)
               if (value case final List<Object?> entries)
-                id: entries.map(TunnelActivity.fromJson).toList(),
+                id: [
+                  for (final entry in entries)
+                    if (entry case {'at': int()})
+                      TunnelActivity.fromJson(entry),
+                ],
           },
           _ => const {},
         },

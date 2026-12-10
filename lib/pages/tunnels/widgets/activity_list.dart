@@ -1,9 +1,9 @@
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+import 'package:taka/pages/tunnels/widgets/status_caption.dart';
 import 'package:taka/theme/app_theme.dart';
 import 'package:taka/widgets/fill_or_scroll.dart';
 
-/// What happened to [tunnel], newest first.
 class const ActivityList({
   super.key,
   required final Tunnel tunnel,
@@ -78,16 +78,14 @@ class const _ActivityRow({
         '',
       ),
     };
-    final isToday = DateUtils.isSameDay(at, today);
-    final time = [
-      if (!isToday) MaterialLocalizations.of(context).formatShortMonthDay(at),
-      [
-        at.hour,
-        at.minute,
-        at.second,
-      ].map((part) => '$part'.padLeft(2, '0')).join(':'),
-    ].join(' ');
-    final label = Text(text, style: TextStyle(fontSize: 12, color: colour));
+    final clock = [
+      at.hour,
+      at.minute,
+      at.second,
+    ].map((part) => '$part'.padLeft(2, '0')).join(':');
+    final time = DateUtils.isSameDay(at, today)
+        ? clock
+        : '${MaterialLocalizations.of(context).formatShortMonthDay(at)} $clock';
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -103,11 +101,7 @@ class const _ActivityRow({
               color: colors.textSecondary,
             ),
           ),
-          Expanded(
-            child: details.trim().isEmpty
-                ? label
-                : Tooltip(message: details.trim(), child: label),
-          ),
+          Expanded(child: StatusCaption(text, colour, details: details)),
         ],
       ),
     );

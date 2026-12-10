@@ -6,8 +6,6 @@ class const TunnelsHeader({
   super.key,
   required final String title,
   required final bool isFormOpen,
-
-  /// What the button that closes the open form or view says.
   final String closeLabel = 'Cancel',
   required final void Function() onPressed,
   required final void Function() onSettings,

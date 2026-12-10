@@ -170,12 +170,13 @@ void main() {
     expect(cubit.state.screen, const ListScreen());
   });
 
-  test("a tunnel's activity stays while the tunnel does", () async {
+  test("a tunnel's activity follows changes to the tunnel", () async {
     await snapshot([database]);
     cubit.showActivity(database);
+    final renamed = database.copyWith(name: 'Renamed');
 
-    await snapshot([database.copyWith(name: 'Renamed')]);
+    await snapshot([renamed]);
 
-    expect(cubit.state.screen, const ActivityScreen(database));
+    expect(cubit.state.screen, ActivityScreen(renamed));
   });
 }

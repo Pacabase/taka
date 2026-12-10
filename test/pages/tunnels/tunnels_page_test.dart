@@ -901,7 +901,7 @@ void main() {
               'a1': [
                 TunnelActivity(at: at, status: const Connecting()),
                 TunnelActivity(
-                  at: at,
+                  at: at.add(const Duration(seconds: 1)),
                   status: const Failed(
                     'Permission denied',
                     failure: TunnelFailure.loginRefused,
@@ -959,6 +959,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Tunnels'), findsOneWidget);
+      expect(find.text('Database'), findsOneWidget);
+    });
+
+    testWidgets('Escape goes back to the list', (tester) async {
+      await pumpPage(tester);
+      await openActivity(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nothing yet'), findsNothing);
+      expect(find.text('Database'), findsOneWidget);
     });
   });
 }

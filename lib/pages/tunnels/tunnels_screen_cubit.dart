@@ -90,9 +90,15 @@ class TunnelsScreenCubit({
           when !snapshot.tunnels.groups.contains(group)) {
         closeForm();
       }
-      if (state.screen case ActivityScreen(:final tunnel)
-          when !snapshot.tunnels.any((saved) => saved.id == tunnel.id)) {
-        closeForm();
+      if (state.screen case ActivityScreen(:final tunnel)) {
+        final saved = snapshot.tunnels
+            .where((listed) => listed.id == tunnel.id)
+            .firstOrNull;
+        if (saved == null) {
+          closeForm();
+        } else if (saved != tunnel) {
+          showActivity(saved);
+        }
       }
     }
   }

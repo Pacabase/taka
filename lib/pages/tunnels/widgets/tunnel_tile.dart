@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:taka/pages/tunnels/widgets/native_switch.dart';
 import 'package:taka/pages/tunnels/widgets/reorderable_rows.dart';
+import 'package:taka/pages/tunnels/widgets/status_caption.dart';
 import 'package:taka/theme/app_theme.dart';
 import 'package:taka/widgets/app_icon.dart';
 import 'package:taka/widgets/colour_dot.dart';
@@ -60,20 +61,20 @@ class _TunnelTileState extends State<TunnelTile> {
     final TunnelTile(:tunnel, :status) = widget;
     final isHovered = _hovered || ReorderableRows.isLifted(context);
     final caption = switch (status) {
-      Failed(:final failure, :final message) => _Caption(
+      Failed(:final failure, :final message) => StatusCaption(
         failureSentence(tunnel, failure),
         colors.red,
         details: message,
       ),
-      Connecting() => _Caption('Connecting…', colors.orange),
-      Cancelled() => _Caption('Login cancelled', colors.textSecondary),
+      Connecting() => StatusCaption('Connecting…', colors.orange),
+      Cancelled() => StatusCaption('Login cancelled', colors.textSecondary),
       UnknownHostKey() => null,
-      Reconnecting(:final failure, :final message) => _Caption(
+      Reconnecting(:final failure, :final message) => StatusCaption(
         'Reconnecting — ${failureSentence(tunnel, failure)}',
         colors.orange,
         details: message,
       ),
-      Connected(:final warning) when warning.isNotEmpty => _Caption(
+      Connected(:final warning) when warning.isNotEmpty => StatusCaption(
         forwardWarning(tunnel),
         colors.orange,
         details: warning,
@@ -97,7 +98,7 @@ class _TunnelTileState extends State<TunnelTile> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 2,
         children: [
-          _Caption(
+          StatusCaption(
             'First connection to $host. '
             'Trust it only if its owner gave you this $type key:',
             colors.orange,
@@ -288,20 +289,5 @@ class const GuideLine({
         ),
       ),
     );
-  }
-}
-
-/// A short line under the tunnel, with ssh's own words in a tooltip when any.
-class const _Caption(
-  final String text,
-  final Color color, {
-  final String details = '',
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final label = Text(text, style: TextStyle(fontSize: 12, color: color));
-    return details.trim().isEmpty
-        ? label
-        : Tooltip(message: details.trim(), child: label);
   }
 }
