@@ -25,6 +25,7 @@ sealed class TunnelsScreenState with _$TunnelsScreenState {
     @Default(ListScreen()) TunnelsScreen screen,
     @Default(<String>[]) List<String> hosts,
     @Default(0) int requests,
+    String? tag,
   }) = _TunnelsScreenState;
 }
 
@@ -66,6 +67,8 @@ class TunnelsScreenCubit({
   void editGroup(String group, TunnelColour? colour) =>
       emit(state.copyWith(screen: EditGroupScreen(group, colour)));
 
+  void filter(String? tag) => emit(state.copyWith(tag: tag));
+
   void closeForm() => emit(state.copyWith(screen: const ListScreen()));
 
   void _requested(OpenTunnel request) => switch (tunnels.state) {
@@ -84,6 +87,9 @@ class TunnelsScreenCubit({
       if (state.screen case EditGroupScreen(:final group)
           when !snapshot.tunnels.groups.contains(group)) {
         closeForm();
+      }
+      if (state.tag case final tag? when !snapshot.tunnels.tags.contains(tag)) {
+        filter(null);
       }
     }
   }

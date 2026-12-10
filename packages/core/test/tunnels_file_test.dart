@@ -37,6 +37,18 @@ void main() {
     });
   }
 
+  test('keeps tags at version 1, as a version 1 build reads past them', () {
+    final tagged = [
+      database.copyWith(tags: ['db', 'Prod']),
+    ];
+
+    expect(versionOf(tagged), 1);
+    expect(
+      decodeTunnels(encodeTunnels(TunnelBook(tunnels: tagged))).book.tunnels,
+      tagged,
+    );
+  });
+
   test('a file from before colours has none', () {
     expect(
       decodeTunnels('{"version": 1, "tunnels": []}').book.groupColours,

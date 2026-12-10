@@ -150,4 +150,28 @@ void main() {
 
     expect(cubit.state.screen, const EditGroupScreen('Work', null));
   });
+
+  test('the filter goes when no tunnel has its tag any more', () async {
+    await snapshot([
+      database.copyWith(tags: ['db']),
+    ]);
+    cubit.filter('db');
+
+    await snapshot([database]);
+
+    expect(cubit.state.tag, isNull);
+  });
+
+  test('the filter stays while a tunnel has its tag', () async {
+    await snapshot([
+      database.copyWith(tags: ['db']),
+    ]);
+    cubit.filter('db');
+
+    await snapshot([
+      database.copyWith(name: 'Renamed', tags: ['db', 'web']),
+    ]);
+
+    expect(cubit.state.tag, 'db');
+  });
 }

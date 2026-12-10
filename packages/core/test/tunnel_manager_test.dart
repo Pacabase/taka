@@ -242,6 +242,17 @@ void main() {
       verify(openAnyTunnel).called(1);
       expect(manager.state.statusOf('a1'), const Connected());
     });
+
+    test('keeps a tunnel that is on connected when only tagged', () async {
+      final manager = await loaded();
+      await manager.toggle('a1');
+
+      await manager.save(database.copyWith(tags: ['prod']));
+
+      expect(tunnel.closeCount, 0);
+      verify(openAnyTunnel).called(1);
+      expect(manager.state.statusOf('a1'), const Connected());
+    });
   });
 
   group('import', () {

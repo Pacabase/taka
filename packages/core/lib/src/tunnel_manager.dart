@@ -87,6 +87,7 @@ class TunnelManager({
         previous?.copyWith(
           name: tunnel.name,
           group: tunnel.group,
+          tags: tunnel.tags,
           colour: tunnel.colour,
         ) ==
         tunnel;

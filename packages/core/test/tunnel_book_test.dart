@@ -267,6 +267,48 @@ void main() {
       );
     });
 
+    test('gives a tunnel the tags here named like its own', () {
+      final book = TunnelBook(
+        tunnels: [
+          database.copyWith(tags: ['Web']),
+        ],
+      );
+
+      expect(
+        book
+            .imported(
+              TunnelBook(
+                tunnels: [
+                  proxy.copyWith(tags: ['web', 'db']),
+                ],
+              ),
+            )
+            .tunnels
+            .last
+            .tags,
+        ['Web', 'db'],
+      );
+    });
+
+    test('skips a tunnel saved here with other tags, keeping its own', () {
+      final book = TunnelBook(
+        tunnels: [
+          database.copyWith(tags: ['Web']),
+        ],
+      );
+
+      expect(
+        book.imported(
+          TunnelBook(
+            tunnels: [
+              database.copyWith(id: 'x9', tags: ['db']),
+            ],
+          ),
+        ),
+        book,
+      );
+    });
+
     test('brings group colours, but keeps the ones set here', () {
       final book = TunnelBook(
         tunnels: [prodDatabase],

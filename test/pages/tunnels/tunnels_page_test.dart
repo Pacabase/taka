@@ -15,6 +15,7 @@ import 'package:taka/pages/login_prompt/login_prompt_cubit.dart';
 import 'package:taka/pages/login_prompt/login_prompt_form.dart';
 import 'package:taka/pages/tunnels/tunnels_bloc.dart';
 import 'package:taka/pages/tunnels/tunnels_page.dart';
+import 'package:taka/pages/tunnels/widgets/tag_filter.dart';
 import 'package:taka/pages/tunnels/widgets/tunnel_tile.dart';
 import 'package:taka/pages/tunnels/widgets/tunnels_header.dart';
 import 'package:taka/theme/app_theme.dart';
@@ -25,6 +26,8 @@ import 'package:taka/widgets/colour_dot.dart';
 import 'fake_agent.dart';
 
 void main() {
+  setUpAll(() => registerFallbackValue(const TunnelsEvent.started()));
+
   const database = Tunnel(
     id: 'a1',
     name: 'Database',
@@ -189,6 +192,31 @@ void main() {
       expect(find.text('New tunnel'), findsOneWidget);
     });
 
+    testWidgets('for a tunnel the tag filter hides, shows under the header', (
+      tester,
+    ) async {
+      final agent = FakeAgent();
+      await pumpPage(
+        tester,
+        agent: agent,
+        initialState: Ready(
+          TunnelsSnapshot(
+            tunnels: [
+              database.copyWith(tags: ['db']),
+              proxy,
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.text('db'));
+      await tester.pumpAndSettle();
+
+      agent.promptsController.add(const [passphrase]);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Log in to open Proxy'), findsOneWidget);
+    });
+
     testWidgets('for a tunnel not in the list, shows under the header', (
       tester,
     ) async {
@@ -273,6 +301,105 @@ void main() {
     expect(isInGroup('Database'), isTrue);
     expect(isInGroup('Cache'), isTrue);
     expect(isInGroup('Proxy'), isFalse);
+  });
+
+  group('the tag filter', () {
+    final tagged = Ready(
+      TunnelsSnapshot(
+        tunnels: [
+          database.copyWith(tags: ['db']),
+          proxy.copyWith(tags: ['web']),
+        ],
+      ),
+    );
+
+    testWidgets('is not shown while no tunnel has a tag', (tester) async {
+      await pumpPage(tester);
+
+      expect(find.byType(TagFilter), findsNothing);
+    });
+
+    testWidgets('shows only the tunnels with the tag picked, then all', (
+      tester,
+    ) async {
+      await pumpPage(tester, initialState: tagged);
+      expect(find.text('Database'), findsOneWidget);
+      expect(find.text('Proxy'), findsOneWidget);
+
+      await tester.tap(find.text('db'));
+      await tester.pumpAndSettle();
+      expect(find.text('Database'), findsOneWidget);
+      expect(find.text('Proxy'), findsNothing);
+
+      await tester.tap(find.text('db'));
+      await tester.pumpAndSettle();
+      expect(find.text('Proxy'), findsOneWidget);
+    });
+
+    testWidgets('keeps the tunnels from being dragged while on', (
+      tester,
+    ) async {
+      final bloc = await pumpPage(
+        tester,
+        initialState: Ready(
+          TunnelsSnapshot(
+            tunnels: [
+              database.copyWith(tags: ['db']),
+              proxy.copyWith(tags: ['db']),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.text('db'));
+      await tester.pumpAndSettle();
+
+      final drag = await tester.startGesture(
+        tester.getCenter(find.text('Database')),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (var step = 0; step < 10; step++) {
+        await drag.moveBy(const Offset(0, 10));
+        await tester.pump();
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
+
+      verifyNever(() => bloc.add(any()));
+    });
+
+    testWidgets("the form spells tags as the other tunnels' do", (
+      tester,
+    ) async {
+      final requests = StreamController<OpenTunnel>();
+      addTearDown(requests.close);
+      final bloc = await pumpPage(
+        tester,
+        initialState: Ready(
+          TunnelsSnapshot(
+            tunnels: [
+              database.copyWith(tags: ['Prod']),
+              proxy.copyWith(tags: ['Web']),
+            ],
+          ),
+        ),
+        tunnelRequests: requests.stream,
+      );
+      requests.add(const OpenTunnel('a1'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).last, 'prod, web');
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => bloc.add(
+          TunnelsEvent.send(
+            AgentCommand.save(database.copyWith(tags: ['prod', 'Web'])),
+          ),
+        ),
+      ).called(1);
+    });
   });
 
   group("a group's Edit", () {
