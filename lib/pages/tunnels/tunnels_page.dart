@@ -374,12 +374,15 @@ class const _PromptStrip({required final bool isListShown})
       Ready(:final snapshot) => snapshot.tunnels,
       _ => const <Tunnel>[],
     };
+    final tag = context.select((TunnelsScreenCubit cubit) => cubit.state.tag);
     final LoginPromptState state = context.watch<LoginPromptCubit>().state;
     if (state case Asking(:final prompt)) {
       final tunnel = tunnels
           .where((tunnel) => tunnel.id == prompt.tunnelId)
           .firstOrNull;
-      if (tunnel != null && isListShown) return const SizedBox.shrink();
+      if (isListShown && tunnels.taggedWith(tag).contains(tunnel)) {
+        return const SizedBox.shrink();
+      }
 
       return Container(
         width: double.infinity,

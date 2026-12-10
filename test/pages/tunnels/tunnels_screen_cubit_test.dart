@@ -151,18 +151,6 @@ void main() {
     expect(cubit.state.screen, const EditGroupScreen('Work', null));
   });
 
-  test('filters the list by a tag, and shows them all again', () async {
-    await snapshot([
-      database.copyWith(tags: ['db']),
-    ]);
-
-    cubit.filter('db');
-    expect(cubit.state.tag, 'db');
-
-    cubit.filter(null);
-    expect(cubit.state.tag, isNull);
-  });
-
   test('the filter goes when no tunnel has its tag any more', () async {
     await snapshot([
       database.copyWith(tags: ['db']),

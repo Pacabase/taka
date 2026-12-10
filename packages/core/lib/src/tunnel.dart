@@ -17,8 +17,6 @@ sealed class const Tunnel._() with _$Tunnel {
     @Default('') String sshHost,
     required TunnelForward forward,
     String? group,
-
-    /// Each spelt one way across all tunnels, as [tagsLike] makes them.
     @Default([]) List<String> tags,
 
     /// Shown when its group has no colour of its own.

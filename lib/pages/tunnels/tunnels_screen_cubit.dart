@@ -19,7 +19,6 @@ sealed class TunnelsScreen with _$TunnelsScreen {
 }
 
 /// [requests] counts tray requests; each one pops the window's dialogs.
-/// [tag] filters the list to the tunnels that have it.
 @freezed
 sealed class TunnelsScreenState with _$TunnelsScreenState {
   const factory({

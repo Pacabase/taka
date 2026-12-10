@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:taka/theme/app_theme.dart';
 
-/// The tags to filter the list by; picking the one picked shows them all.
 class const TagFilter({
   super.key,
   required final List<String> tags,

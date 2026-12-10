@@ -15,8 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Tunnel {
 
- String get id; String get name; String get sshHost; TunnelForward get forward; String? get group;/// Each spelt one way across all tunnels, as [tagsLike] makes them.
- List<String> get tags;/// Shown when its group has no colour of its own.
+ String get id; String get name; String get sshHost; TunnelForward get forward; String? get group; List<String> get tags;/// Shown when its group has no colour of its own.
  TunnelColour? get colour;
 /// Create a copy of Tunnel
 /// with the given fields replaced by the non-null parameter values.
@@ -226,9 +225,7 @@ class _Tunnel extends Tunnel {
 @override@JsonKey() final  String sshHost;
 @override final  TunnelForward forward;
 @override final  String? group;
-/// Each spelt one way across all tunnels, as [tagsLike] makes them.
  final  List<String> _tags;
-/// Each spelt one way across all tunnels, as [tagsLike] makes them.
 @override@JsonKey() List<String> get tags {
   if (_tags is EqualUnmodifiableListView) return _tags;
   // ignore: implicit_dynamic_type

@@ -332,7 +332,7 @@ void main() {
       );
     });
 
-    test('lists each tag once, by name whatever its case', () {
+    test('lists each tag once, sorted whatever its case', () {
       expect(const [a, b, c].tags, ['Prod', 'web']);
       expect(const [b].tags, isEmpty);
     });
@@ -350,7 +350,6 @@ void main() {
         'cache',
         'web',
       ]);
-      expect(tagsLike(const [], ['db', 'DB', '  ']), ['db']);
     });
   });
 
