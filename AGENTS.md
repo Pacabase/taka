@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for coding agents (and people) working on Taka. Building and testing by hand are in [CONTRIBUTING.md](CONTRIBUTING.md); what's planned is under "Roadmap" in [README.md](README.md).
+Guidance for coding agents (and people) working on Taka. Building and testing by hand are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What Taka promises
 
@@ -31,14 +31,13 @@ A tunnel bug or a missing ssh option belongs in [`system_ssh`](https://github.co
 - **Widgets:** a piece of UI is a widget class, not a method or local function returning a widget, so it gets its own element and rebuilds on its own.
 - **Naming:** no abbreviations (`index`, not `idx`; `tunnel`, not `t`). Write `catch (exception)`.
 - **Collections:** prefer `.where()`, `.map()`, collection-`for`/`if` and `package:collection` over loops that build up a result.
-- **Comments:** none by default. Write one only when the code, names and tests can't give the reason (a hidden constraint, an outside quirk, a workaround) and one short line is enough. "Could add X later" goes in the README's Roadmap, not in a comment.
+- **Comments:** none by default. Write one only when the code, names and tests can't give the reason (a hidden constraint, an outside quirk, a workaround) and one short line is enough.
 - **Dependencies:** pin exact versions (`1.2.3`, never `^1.2.3`). SDK constraints under `environment:` stay ranges. After changing `packages/agent` or `packages/core` dependencies, run `fvm dart run tool/agent_licences.dart`.
 
 ## Words
 
 - **UI text** says what happened in plain words, with no exception text or jargon ("It started but didn't answer within 5 seconds."). Users see the agent as "Taka's background helper".
 - **PR titles** say what changes for the user, as a short imperative sentence ("Reconnect a dropped tunnel").
-- **The README Roadmap** is a public list ordered by priority, with each line about one pull request. When a change finishes an item, remove it, and add any must-have the change surfaced.
 
 ## Tests
 
